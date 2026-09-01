@@ -29,6 +29,19 @@ uv run streamlit run app.py
 
 브라우저가 자동으로 열리지 않으면 터미널에 표시된 Local URL을 여세요.
 
+## Docker 및 Traefik 실행
+
+운영 서버에서는 기존 `traefik_default` 네트워크를 사용해
+`https://ls-demo.devfor.link`로 연결합니다.
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+`.env`는 이미지에 포함되지 않고 컨테이너 실행 시에만 주입됩니다. DuckDB와 실행
+결과는 각각 호스트의 `data/`, `runs/`에 보존됩니다.
+
 ## 환경 변수
 
 ```dotenv

@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./runs:/app/runs
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_default
+      - traefik.http.routers.ls-demo.rule=Host(`ls-demo.devfor.link`)
+      - traefik.http.routers.ls-demo.entrypoints=web,websecure
+      - traefik.http.routers.ls-demo.tls=true
+      - traefik.http.routers.ls-demo.service=ls-demo
+      - traefik.http.services.ls-demo.loadbalancer.server.port=8501
+
+networks:
+  traefik:
+    external: true
+    name: traefik_default
+
