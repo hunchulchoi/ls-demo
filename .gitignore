@@ -4,5 +4,7 @@ __pycache__/
 *.py[cod]
 .streamlit/secrets.toml
 *.duckdb
+data/
 runs/
-
+.pytest_cache/
+.ruff_cache/
