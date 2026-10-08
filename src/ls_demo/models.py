@@ -6,6 +6,8 @@ from typing import Any
 
 import pandas as pd
 
+from .errors import UserInputError
+
 
 @dataclass(frozen=True)
 class MarketDataRequest:
@@ -16,11 +18,11 @@ class MarketDataRequest:
 
     def validate(self) -> None:
         if not self.symbol.isdigit() or len(self.symbol) != 6:
-            raise ValueError("종목코드는 숫자 6자리여야 합니다.")
+            raise UserInputError("종목코드는 숫자 6자리여야 합니다.")
         if self.start_date > self.end_date:
-            raise ValueError("시작일은 종료일보다 늦을 수 없습니다.")
+            raise UserInputError("시작일은 종료일보다 늦을 수 없습니다.")
         if self.interval != "day":
-            raise ValueError("MVP에서는 일봉만 지원합니다.")
+            raise UserInputError("MVP에서는 일봉만 지원합니다.")
 
 
 @dataclass

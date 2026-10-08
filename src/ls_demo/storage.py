@@ -8,6 +8,8 @@ from typing import Any
 import duckdb
 import pandas as pd
 
+from .errors import failure_message
+
 
 class RunStorage:
     def __init__(self, database_path: str, runs_path: str):
@@ -89,6 +91,14 @@ class RunStorage:
 
     def recent_runs(self, limit: int = 20) -> pd.DataFrame:
         with self._connect() as connection:
-            return connection.execute(
+            runs = connection.execute(
                 "SELECT * FROM runs ORDER BY created_at DESC LIMIT ?", [limit]
             ).df()
+        # TIMESTAMP stores UTC without timezone metadata, including historical rows.
+        runs["created_at"] = pd.to_datetime(runs["created_at"], utc=True).dt.tz_convert(
+            "Asia/Seoul"
+        )
+        # Historical failures may contain raw provider responses; never display them.
+        failed = runs["status"].eq("failed") | runs["error_message"].notna()
+        runs.loc[failed, "error_message"] = runs.loc[failed, "stage"].map(failure_message)
+        return runs

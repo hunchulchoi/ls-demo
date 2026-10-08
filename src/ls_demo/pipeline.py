@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pandas as pd
 
+from .errors import PipelineError, failure_message
 from .models import MarketDataRequest, PipelineResult
 from .storage import RunStorage
 
@@ -46,5 +47,5 @@ def run_pipeline(
         storage.succeed(run_id)
         return PipelineResult(run_id, market_data, engine_result, interpretation, str(directory))
     except Exception as exc:
-        storage.fail(run_id, stage, str(exc))
-        raise
+        storage.fail(run_id, stage, failure_message(stage))
+        raise PipelineError(stage, run_id) from exc
