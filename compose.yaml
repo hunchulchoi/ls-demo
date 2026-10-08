@@ -2,7 +2,7 @@ services:
   app:
     build:
       context: .
-    restart: unless-stopped
+    restart: "no"
     env_file:
       - .env
     volumes:
@@ -11,12 +11,17 @@ services:
     networks:
       - traefik
     labels:
+      - sablier.enable=true
+      - sablier.group=ls-demo
       - traefik.enable=true
+      - traefik.docker.allownonrunning=true
       - traefik.docker.network=traefik_default
       - traefik.http.routers.ls-demo.rule=Host(`ls-demo.devfor.link`)
       - traefik.http.routers.ls-demo.entrypoints=web,websecure
       - traefik.http.routers.ls-demo.tls=true
+      - traefik.http.routers.ls-demo.tls.certresolver=letsencrypt
       - traefik.http.routers.ls-demo.service=ls-demo
+      - traefik.http.routers.ls-demo.middlewares=crowdsec-bouncer@file,global-ratelimit@file,sablier-ls-demo@file
       - traefik.http.services.ls-demo.loadbalancer.server.port=8501
 
 networks:
